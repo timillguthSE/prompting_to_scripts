@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt Workbench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE work: a teaching tool for developers and analysts, plain and exact
+   IDEA a railway timetable board: six fixed "stops" every good prompt calls at
+   PICTURE the live assembled prompt with a six-segment departure board meter
+   COLOUR white ground, black ink, signal red for what is missing, one grey
+   TYPE Archivo wide 800 for titles and numerals + Archivo text, JetBrains Mono for prompts
+   LAYOUT laptop: form left, sticky prompt board right; phone: title, board, form */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#0b0b0b,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#d9d9d9,#2e2e2e);--panel:light-dark(#f3f3f3,#181818);--red:light-dark(#e4002b,#ff4a62);--ok:light-dark(#0b0b0b,#f2f2f2);--code:light-dark(#0b0b0b,#050505);--codeink:#f2f2f2}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Archivo",system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-top:10px solid var(--ink);padding-bottom:0}
+h1{font-stretch:112%;font-weight:800;font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-stretch:112%;font-weight:800;font-size:26px;line-height:1.1;letter-spacing:-.01em;margin:0 0 8px}
+h3{font-size:18px;margin:0 0 6px}
+.lede{color:var(--grey);max-width:68ch;margin:10px 0 0}
+nav{display:flex;flex-wrap:wrap;gap:0;margin-top:22px;border-bottom:3px solid var(--ink)}
+nav button{font:inherit;font-weight:700;background:none;border:0;color:var(--grey);padding:12px 18px;min-height:44px;cursor:pointer;border-bottom:5px solid transparent;margin-bottom:-3px}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav button:focus-visible,button:focus-visible,textarea:focus-visible,label.chk:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,3vw,44px);align-items:start}
+.board{position:sticky;top:12px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.btn{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--panel)}
+.btn.solid{background:var(--ink);color:var(--bg)}
+.btn.red{border-color:var(--red);color:var(--red)}
+.field{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 14px;padding:14px 0;border-top:1px solid var(--line)}
+.field label{font-weight:800;font-stretch:112%;line-height:1.2}
+.field label small{display:block;font-weight:400;font-stretch:100%;color:var(--grey);font-size:13px;margin-top:4px}
+textarea{font:16px/1.45 "Archivo",system-ui,sans-serif;width:100%;min-height:64px;resize:vertical;padding:8px 10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea:focus{border-color:var(--ink)}
+.field.miss label{color:var(--red)}
+label.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700;border-top:1px solid var(--line);padding-top:10px}
+label.chk input{width:22px;height:22px;accent-color:var(--red)}
+.meter{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:end;margin-bottom:12px}
+.score{font-stretch:125%;font-weight:800;font-size:clamp(56px,7vw,84px);line-height:.9;letter-spacing:-.03em;white-space:nowrap}
+.score span{color:var(--grey);font-size:.45em}
+.segs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.seg{border-top:8px solid var(--line);padding-top:6px;font-size:13px;font-weight:700;color:var(--grey);line-height:1.2}
+.seg.on{border-color:var(--ink);color:var(--ink)}
+.seg.off{border-color:var(--red);color:var(--red)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.toolbar .note{color:var(--grey);font-size:14px;margin-left:auto}
+.seg2{display:inline-flex;border:2px solid var(--ink)}
+.seg2 button{font:inherit;font-weight:700;border:0;background:var(--bg);color:var(--ink);min-height:40px;padding:6px 12px;cursor:pointer}
+.seg2 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+pre{font:14px/1.55 "JetBrains Mono",ui-monospace,Consolas,monospace;background:var(--code);color:var(--codeink);padding:16px 18px;margin:0;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+pre.out{min-height:300px;max-height:62vh;overflow:auto}
+.hint{color:var(--grey);font-size:14px;margin:8px 0 0}
+.status{font-weight:700;min-height:1.5em;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:20px}
+.card{border-top:4px solid var(--ink);padding-top:12px}
+.who{font-size:13px;font-weight:700;color:var(--grey)}
+blockquote{margin:8px 0 12px;font-size:19px;font-weight:600;line-height:1.35}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chip{font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:4px 12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--panel)}
+.chip.right{border-color:var(--red);background:var(--red);color:#fff}
+.chip.wrong{text-decoration:line-through;color:var(--grey)}
+.chip.missed{border:2px dashed var(--red);color:var(--red)}
+.reveal{display:none}.reveal.on{display:block}
+.why{margin:6px 0 10px}
+.flag{border-left:5px solid var(--red);padding:6px 12px;margin:8px 0;font-weight:600}
+.steps{display:grid;grid-template-columns:minmax(0,16em) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.steplist{list-style:none;margin:0;padding:0;border-top:3px solid var(--ink)}
+.steplist button{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px;align-items:baseline;width:100%;text-align:left;font:inherit;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);padding:12px 4px;min-height:52px;cursor:pointer}
+.steplist b{font-stretch:125%;font-weight:800;font-size:26px;line-height:1;color:var(--grey)}
+.steplist button[aria-current=true] b{color:var(--red)}
+.steplist button[aria-current=true]{font-weight:700;background:var(--panel)}
+.panel h2{margin-bottom:4px}
+.kv{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:6px 14px;margin:14px 0}
+.kv dt{font-weight:800;font-stretch:112%}
+.kv dd{margin:0}
+.scroll{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;font-size:14px;width:100%}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{border-bottom:2px solid var(--ink)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.trap td{color:var(--red);font-weight:700}
+.tokens{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;margin:12px 0}
+.tokens .score{font-size:clamp(48px,6vw,72px)}
+footer{color:var(--grey);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:900px){.grid,.steps{grid-template-columns:minmax(0,1fr)}.board{position:static;order:-1}}
+@media(max-width:600px){.field{grid-template-columns:minmax(0,1fr)}.segs .seg{font-size:11px}.toolbar .note{margin-left:0}.kv{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.seg{transition:border-color .25s}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>Prompt Workbench</h1>
+    <p class="lede">AI Lunch and Learn, Friday December 4. Six parts every good prompt covers, then the same prompt used to turn a monthly report into a script that runs without Claude.</p>
+    <nav role="tablist" aria-label="Sections">
+      <button role="tab" id="t-build" data-v="build">Build a prompt</button>
+      <button role="tab" id="t-gaps" data-v="gaps">Spot the gap</button>
+      <button role="tab" id="t-script" data-v="script">Report to script</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="band view" id="v-build" role="tabpanel" aria-labelledby="t-build">
+  <div class="wrap grid">
+    <div>
+      <div class="presets">
+        <button class="btn" data-preset="biz">Example: returns report</button>
+        <button class="btn" data-preset="dev">Example: failing test</button>
+        <button class="btn red" data-preset="blank">Start blank</button>
+      </div>
+      <div id="fields"></div>
+      <label class="chk"><input type="checkbox" id="f-ask"> End with "ask me questions first"</label>
+      <p class="hint">Your text stays in this browser only. Don't paste passwords, customer data or anything you'd need a supervisor's OK to share.</p>
+    </div>
+    <div class="board">
+      <div class="meter">
+        <div class="score" id="score">0<span>/6</span></div>
+        <div class="segs" id="segs"></div>
+      </div>
+      <div class="toolbar">
+        <div class="seg2" role="group" aria-label="Prompt format">
+          <button id="fmt-h" aria-pressed="true">Headings</button>
+          <button id="fmt-x" aria-pressed="false">XML tags</button>
+        </div>
+        <button class="btn solid" id="copy">Copy prompt</button>
+        <span class="note" id="words"></span>
+      </div>
+      <pre class="out" id="out" aria-live="polite"></pre>
+      <p class="status" id="copied" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band view" id="v-gaps" role="tabpanel" aria-labelledby="t-gaps">
+  <div class="wrap">
+    <h2>Which parts are missing?</h2>
+    <p class="lede">Tap the parts you think each prompt leaves out, then check. Every one of these is a real kind of request from office hours, reworded.</p>
+    <div class="cards" id="cards" style="margin-top:20px"></div>
+  </div>
+</section>
+
+<section class="band view" id="v-script" role="tabpanel" aria-labelledby="t-script">
+  <div class="wrap steps">
+    <ol class="steplist" id="steplist"></ol>
+    <div class="panel" id="panel" aria-live="polite"></div>
+  </div>
+</section>
+</main>
+
+<footer class="band"><div class="wrap">Sample data: store numbers, refunds and prompts on this page are made up for training. Pattern: ask, script, skill, schedule. Next lesson: making the script trustworthy.</div></footer>
+
+<script>
+{
+const PARTS=[
+ {k:"context",n:"Context",h:"Who you are, who it's for, what project"},
+ {k:"task",n:"Task",h:"One clear verb and object"},
+ {k:"inputs",n:"Inputs",h:"Files, paths, columns, the data's shape"},
+ {k:"format",n:"Output",h:"Exactly what comes back, and where"},
+ {k:"done",n:"Done when",h:"How you'll know it worked"},
+ {k:"limits",n:"Limits",h:"What not to do or touch"}];
+const XML={context:"context",task:"task",inputs:"inputs",format:"output_format",done:"done_when",limits:"limits"};
+const ASK="Before you start, ask me any questions you need answered. Don't guess.";
+const PRESETS={
+ biz:{context:"I'm a store operations analyst. The summary goes to regional managers who read it Monday morning.",
+  task:"Write a Python script that summarizes our monthly store-returns report.",
+  inputs:"data/returns_2026_11.csv (sample data). Columns: return_id, return_date, store, category, reason, qty, refund_amount. About 60 rows a month; next month's file will be returns_2026_12.csv.",
+  format:"Print total returns and refunds, refunds by store (highest first) and the top 5 reasons. Also write output/returns_summary_YYYY_MM.csv with one row per store.",
+  done:"It runs on any returns_YYYY_MM.csv without edits, and two store totals I check by hand match.",
+  limits:"Python standard library only. Never change the input file. Report duplicate return_ids and blank reasons instead of silently fixing them. Exit with an error if a column is missing.",ask:true},
+ dev:{context:"Python service in src/orders/. Tests use pytest. I'm on the order-intake team.",
+  task:"Fix the bug that makes parse_order() crash when ship_date is missing.",
+  inputs:"tests/test_orders.py::test_parse_order_missing_ship_date fails with KeyError: 'ship_date'. The code is in src/orders/api.py.",
+  format:"Show the diff and explain the cause in two sentences.",
+  done:"That test passes and the rest of tests/test_orders.py still passes.",
+  limits:"Don't change the test. Don't touch other modules or add dependencies.",ask:false},
+ blank:{context:"",task:"",inputs:"",format:"",done:"",limits:"",ask:true}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let fmt="h";
+const store={get(){try{return JSON.parse(localStorage.getItem("pw-state")||"null")}catch(e){return null}},set(v){try{localStorage.setItem("pw-state",JSON.stringify(v))}catch(e){}}};
+
+$("#fields").innerHTML=PARTS.map(p=>`<div class="field" id="row-${p.k}"><label for="f-${p.k}">${p.n}<small>${p.h}</small></label><textarea id="f-${p.k}" rows="2"></textarea></div>`).join("");
+$("#segs").innerHTML=PARTS.map(p=>`<div class="seg" id="seg-${p.k}">${p.n}</div>`).join("");
+
+function state(){const s={ask:$("#f-ask").checked,fmt};PARTS.forEach(p=>s[p.k]=$("#f-"+p.k).value.trim());return s}
+function fill(s){PARTS.forEach(p=>$("#f-"+p.k).value=s[p.k]||"");$("#f-ask").checked=!!s.ask;render()}
+function assemble(s){
+  const have=PARTS.filter(p=>s[p.k]);
+  let t=have.map(p=>fmt==="h"?`## ${p.n}\n${s[p.k]}`:`<${XML[p.k]}>\n${s[p.k]}\n</${XML[p.k]}>`).join("\n\n");
+  if(s.ask)t+=(t?"\n\n":"")+ASK;
+  return t;
+}
+function render(){
+  const s=state();let n=0;
+  PARTS.forEach(p=>{const on=!!s[p.k];if(on)n++;const seg=$("#seg-"+p.k);seg.className="seg "+(on?"on":"off");$("#row-"+p.k).classList.toggle("miss",!on)});
+  $("#score").innerHTML=`${n}<span>/6</span>`;
+  const t=assemble(s);
+  $("#out").textContent=t||"Fill in a part on the left, or load an example, and the prompt builds here.";
+  const w=t?t.split(/\s+/).length:0;
+  $("#words").textContent=w?`${w} words, about ${Math.round(w*1.35)} tokens`:"";
+  s.fmt=fmt;store.set(s);
+}
+document.addEventListener("input",e=>{if(e.target.closest("#v-build"))render()});
+$("#f-ask").addEventListener("change",render);
+document.querySelectorAll("[data-preset]").forEach(b=>b.addEventListener("click",()=>fill(PRESETS[b.dataset.preset])));
+function setFmt(f){fmt=f;$("#fmt-h").setAttribute("aria-pressed",f==="h");$("#fmt-x").setAttribute("aria-pressed",f==="x");render()}
+$("#fmt-h").addEventListener("click",()=>setFmt("h"));
+$("#fmt-x").addEventListener("click",()=>setFmt("x"));
+$("#copy").addEventListener("click",async()=>{
+  const t=assemble(state());const st=$("#copied");
+  if(!t){st.textContent="Nothing to copy yet.";return}
+  try{await navigator.clipboard.writeText(t);st.textContent="Copied. Paste it into Claude Code."}
+  catch(e){st.textContent="Copy was blocked here. Select the text in the box and copy it by hand."}
+});
+
+const GAPS=[
+ {who:"Business",q:"Analyze this sales data.",miss:["context","inputs","format","done"],
+  why:"“Analyze” could mean anything. Claude doesn't know which file, who reads the result, or what shape the answer should take, so it guesses and you pay for the guess.",
+  fix:"## Context\nMonthly sales review for the East region manager.\n## Task\nFind which categories grew or shrank between October and November.\n## Inputs\ndata/sales_2026_10.csv and data/sales_2026_11.csv (date, region, category, revenue).\n## Output\nA table: category, Oct, Nov, change %. Then three bullet points.\n## Done when\nTotals match the sum of each file."},
+ {who:"IT",q:"Fix the login bug.",miss:["inputs","done","limits"],
+  why:"Which bug, in which file, seen how? Without the error and a way to prove it's fixed, Claude will search the whole repo and may “fix” something else.",
+  fix:"## Task\nFix the 500 error on POST /login when the email has uppercase letters.\n## Inputs\nStack trace below; handler is src/auth/login.py.\n## Done when\nA new test for mixed-case email passes, and existing auth tests still pass.\n## Limits\nDon't change the session or token code."},
+ {who:"Business",q:"Make me a dashboard from the attached spreadsheet with everything in it.",miss:["context","format","done","limits"],
+  why:"“Everything” gives no priorities. A good dashboard answers two or three questions for a named reader. It also needs to be shareable without Claude.",
+  fix:"## Context\nFor store managers; they open it on a laptop on Monday.\n## Task\nBuild a one-page HTML dashboard: weekly revenue by store, and the 5 biggest movers.\n## Output\nOne self-contained dashboard.html I can save to our SharePoint folder.\n## Limits\nNo customer names or card data. Ask me before adding any other chart."},
+ {who:"IT",q:"Write tests for the orders module.",miss:["context","done","limits"],
+  why:"Tests in whose style, at what depth? Point to an existing test file to copy and say when it's enough, or you get 40 shallow tests.",
+  fix:"## Context\nFollow the style of tests/test_customers.py (pytest, fixtures in conftest.py).\n## Task\nAdd tests for parse_order() and total_price() in src/orders/api.py.\n## Done when\nEach function has a happy path, a missing-field case and a bad-type case, and all tests pass.\n## Limits\nDon't change src/. If a test exposes a bug, tell me instead of fixing it."},
+ {who:"Business",q:"Summarize these meeting notes.",miss:["context","format","limits"],
+  why:"A summary for your boss and a summary for the team doing the work are different documents. Say who reads it and what it must contain.",
+  fix:"## Context\nNotes from Friday's vendor call; the summary goes to my director.\n## Task\nTurn the notes into decisions and action items.\n## Output\nDecisions (bullets), then a table: action, owner, due date.\n## Limits\nOnly what's in the notes. Mark any owner or date that isn't stated as “unassigned”."},
+ {who:"IT",q:"Clean up this script, it's messy. Here's the DB password so you can test it: ••••••",miss:["task","done","limits"],flag:"Never paste passwords, tokens or keys into a prompt. Use a test database or a placeholder, and ask your supervisor before sharing anything sensitive.",
+  why:"“Clean up” isn't a task, and a rewrite with no limits can change behaviour. Name what “clean” means and how to prove nothing broke.",
+  fix:"## Task\nRefactor nightly_export.py: split main() into functions and add type hints.\n## Done when\nOutput on tests/fixtures/sample.db is byte-for-byte the same as before.\n## Limits\nNo behaviour changes. Read the connection string from the DB_URL environment variable; don't hard-code it."}];
+$("#cards").innerHTML=GAPS.map((g,i)=>`<article class="card" data-i="${i}">
+  <div class="who">${esc(g.who)}</div><blockquote>“${esc(g.q)}”</blockquote>
+  <div class="chips">${PARTS.map(p=>`<button class="chip" aria-pressed="false" data-k="${p.k}">${p.n}</button>`).join("")}</div>
+  <button class="btn solid chk-btn">Check</button>
+  <div class="reveal"><p class="status res"></p>${g.flag?`<p class="flag">${esc(g.flag)}</p>`:""}<p class="why">${esc(g.why)}</p><pre>${esc(g.fix)}</pre></div></article>`).join("");
+$("#cards").addEventListener("click",e=>{
+  const card=e.target.closest(".card");if(!card)return;const g=GAPS[card.dataset.i];
+  const chip=e.target.closest(".chip");
+  if(chip&&!card.classList.contains("done")){chip.setAttribute("aria-pressed",chip.getAttribute("aria-pressed")!=="true");return}
+  if(e.target.closest(".chk-btn")){
+    let hit=0,extra=0;
+    card.querySelectorAll(".chip").forEach(c=>{const want=g.miss.includes(c.dataset.k),picked=c.getAttribute("aria-pressed")==="true";
+      c.classList.remove("right","wrong","missed");
+      if(want&&picked){c.classList.add("right");hit++}else if(want)c.classList.add("missed");else if(picked){c.classList.add("wrong");extra++}});
+    card.classList.add("done");
+    card.querySelector(".res").textContent=`You found ${hit} of ${g.miss.length} missing parts${extra?`, and marked ${extra} that were already there`:""}. Dashed = missed.`;
+    card.querySelector(".reveal").classList.add("on");
+    const b=e.target.closest(".chk-btn");b.textContent="Try again";b.classList.remove("chk-btn");b.classList.add("again-btn");return}
+  if(e.target.closest(".again-btn")){
+    card.classList.remove("done");card.querySelectorAll(".chip").forEach(c=>{c.className="chip";c.setAttribute("aria-pressed","false")});
+    card.querySelector(".reveal").classList.remove("on");const b=e.target.closest(".again-btn");b.textContent="Check";b.className="btn solid chk-btn"}
+});
+
+const ROWS=[["R2611-0011","2026-11-01","S101","Footwear","Wrong size","1","116.38"],["R2611-0020","2026-11-01","S101","Fishing","Not as described","1","93.44"],["R2611-0051","2026-11-02","S102","Camping","Wrong size","3","872.35"],["R2611-0033","2026-11-05","S103","Apparel","","1","29.22",1],["R2611-0014","2026-11-14","S103","Hunting","Defective","1","65.91"],["R2611-0014","2026-11-14","S103","Hunting","Defective","1","65.91",1]];
+const HDR=["return_id","return_date","store","category","reason","qty","refund_amount"];
+const table=`<div class="scroll"><table><thead><tr>${HDR.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${ROWS.map(r=>`<tr${r[7]?' class="trap"':""}>${r.slice(0,7).map((c,i)=>`<td${i>4?' class="n"':""}>${esc(c||"(blank)")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const OUT={
+ nov:`$ python solution/returns_summary.py data/returns_2026_11.csv
+Returns summary for 2026-11
+  60 returns, $17,813.43 refunded
+  NOTE: skipped 1 duplicate return_id row(s)
+  NOTE: 1 return(s) had a blank reason (counted as Unknown)
+
+Refunds by store (highest first)
+  S103:  12 returns  $  3,722.56  defective  33%
+  S104:  11 returns  $  3,703.68  defective  55%  <-- defect share high
+  S102:   8 returns  $  3,051.71  defective  12%
+  S106:  12 returns  $  3,017.42  defective  33%
+  S105:   8 returns  $  2,254.10  defective  12%
+  S101:   9 returns  $  2,063.96  defective  56%  <-- defect share high
+
+Top 5 return reasons
+  Defective               21
+  Wrong size              16
+  Changed mind            11
+  Not as described         9
+  Damaged in shipping      2`,
+ oct:`$ python solution/returns_summary.py data/returns_2026_10.csv
+Returns summary for 2026-10
+  52 returns, $15,478.16 refunded
+
+Refunds by store (highest first)
+  S103:   9 returns  $  3,817.83  defective  44%  <-- defect share high
+  S102:  11 returns  $  3,493.26  defective   9%
+  S106:  10 returns  $  3,302.38  defective  30%
+  S105:   7 returns  $  1,885.65  defective   0%
+  S101:   6 returns  $  1,739.56  defective  17%
+  S104:   9 returns  $  1,239.48  defective  33%
+
+Top 5 return reasons
+  Wrong size              15
+  Changed mind            15
+  Defective               12
+  Not as described         7
+  Damaged in shipping      3`,
+ bad:`$ python solution/returns_summary.py data/returns_2026_12.csv
+ERROR: returns_2026_12.csv: missing column(s): refund_amount
+$ echo $?
+1`};
+const STEPS=[
+ {t:"Look before you build",model:"Sonnet, plan mode (Shift+Tab)",type:"Read data/returns_2026_11.csv. Tell me the columns, the row count and anything odd. Don't write code yet.",
+  body:`<p>Let Claude describe the report first. Plan mode only reads, so this step is cheap, and you learn the data's shape before you ask for anything.</p>${table}<p class="hint">Six of 61 rows shown. Red rows are the two traps hidden in the file: a blank reason and a duplicated return. A good answer from Claude mentions both.</p>`},
+ {t:"Write the prompt",model:"You",type:null,
+  body:`<p>Use the six parts from the builder. The output section is where a report request usually goes vague: name every number you want and the file it lands in.</p><pre id="s2pre"></pre><p><button class="btn" id="open-builder">Open this in the builder</button></p>`},
+ {t:"Let Claude write the script",model:"Sonnet, manual mode",type:"(paste the prompt from step 2)",
+  body:`<p>Stay in manual mode and read each change before you accept it. Here's the part of the script that matters most: it refuses bad input loudly, so a scheduler can alert someone.</p><pre>${esc(`REQUIRED = {"return_id", "return_date", "store", "category",
+            "reason", "qty", "refund_amount"}
+
+def fail(message):
+    print(f"ERROR: {message}", file=sys.stderr)
+    sys.exit(1)          # non-zero = the scheduler knows it failed
+
+missing = REQUIRED - set(reader.fieldnames or [])
+if missing:
+    fail(f"{name}: missing column(s): {', '.join(sorted(missing))}")
+...
+if rid in seen:          # duplicate return_id: count once, report it
+    dupes += 1
+    continue`)}</pre><p class="hint">Full reference script: solution/returns_summary.py in the lesson folder.</p>`},
+ {t:"Check it",model:"You, then Haiku or Sonnet",type:"Explain returns_summary.py to me line by line, like I'm new to Python. Then tell me two numbers I should check by hand.",
+  body:`<pre>${esc(OUT.nov)}</pre><dl class="kv"><dt>Hand check</dt><dd>Filter the CSV to S103 in Excel and remove the duplicate row: 12 returns, $3,722.56. It matches.</dd><dt>Bad file</dt><dd>Delete a column and run it again. It must stop with an error, not print wrong totals.</dd><dt>Judgement</dt><dd>S101 is flagged at 56% defective, but that's 5 of 9 returns. Is that a real problem or a small sample? That's your call, not the script's.</dd></dl><pre>${esc(OUT.bad)}</pre>`},
+ {t:"Run it next month",model:"No model",type:"python solution/returns_summary.py data/returns_2026_10.csv",
+  body:`<p>This is the point of the exercise. Claude helped once; the script does the work every month after that, the same way each time.</p><div class="toolbar"><div class="seg2" role="group" aria-label="Month"><button data-m="oct" aria-pressed="true">October</button><button data-m="nov" aria-pressed="false">November</button></div></div><pre id="monthout"></pre><div class="tokens"><div class="score">0</div><div><b>Claude tokens used for this run.</b><br>Next steps: test it (Dec 11), then schedule it (Dec 18).</div></div>`}];
+let cur=0;
+$("#steplist").innerHTML=STEPS.map((s,i)=>`<li><button data-s="${i}"><b>${i+1}</b><span>${esc(s.t)}</span></button></li>`).join("");
+function showStep(i){
+  cur=i;const s=STEPS[i];
+  document.querySelectorAll("#steplist button").forEach(b=>b.setAttribute("aria-current",+b.dataset.s===i));
+  $("#panel").innerHTML=`<h2>${esc(s.t)}</h2><dl class="kv"><dt>Who</dt><dd>${esc(s.model)}</dd>${s.type?`<dt>Type</dt><dd><code>${esc(s.type)}</code></dd>`:""}</dl>${s.body}
+   <div class="toolbar">${i>0?`<button class="btn" data-go="${i-1}">Previous</button>`:""}${i<STEPS.length-1?`<button class="btn solid" data-go="${i+1}">Next step</button>`:""}</div>`;
+  if(i===1){const f=fmt;fmt="h";$("#s2pre").textContent=assemble(PRESETS.biz);fmt=f}
+  if(i===4)month("oct");
+}
+function month(m){$("#monthout").textContent=OUT[m];document.querySelectorAll("[data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m))}
+$("#steplist").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b)showStep(+b.dataset.s)});
+$("#panel").addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]");if(g){showStep(+g.dataset.go);return}
+  const m=e.target.closest("[data-m]");if(m){month(m.dataset.m);return}
+  if(e.target.closest("#open-builder")){fill(PRESETS.biz);location.hash="build"}});
+document.addEventListener("keydown",e=>{if(!$("#v-script").classList.contains("on")||e.target.closest("textarea"))return;
+  if(e.key==="ArrowRight"&&cur<STEPS.length-1)showStep(cur+1);if(e.key==="ArrowLeft"&&cur>0)showStep(cur-1)});
+
+const VIEWS=["build","gaps","script"];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"build";
+  VIEWS.forEach(x=>{$("#v-"+x).classList.toggle("on",x===v);$("#t-"+x).setAttribute("aria-selected",x===v)})}
+document.querySelectorAll("nav [data-v]").forEach(b=>b.addEventListener("click",()=>{location.hash=b.dataset.v}));
+window.addEventListener("hashchange",route);
+
+const saved=store.get();
+if(saved){fmt=saved.fmt==="x"?"x":"h";setFmt(fmt);fill(saved)}else fill(PRESETS.biz);
+showStep(0);route();
+}
+</script>
+</body>
+</html>

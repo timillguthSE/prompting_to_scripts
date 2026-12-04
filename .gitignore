@@ -1,0 +1,5 @@
+# Solutions are kept out of this repo on purpose
+solution/
+my-script/
+output/
+__pycache__/

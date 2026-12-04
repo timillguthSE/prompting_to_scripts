@@ -1,0 +1,62 @@
+return_id,return_date,store,category,reason,qty,refund_amount
+R2611-0011,2026-11-01,S101,Footwear,Wrong size,1,116.38
+R2611-0020,2026-11-01,S101,Fishing,Not as described,1,93.44
+R2611-0051,2026-11-02,S102,Camping,Wrong size,3,872.35
+R2611-0021,2026-11-03,S105,Hunting,Damaged in shipping,1,88.63
+R2611-0030,2026-11-03,S102,Footwear,Wrong size,3,431.71
+R2611-0031,2026-11-03,S103,Camping,Not as described,1,249.72
+R2611-0036,2026-11-03,S103,Fishing,Defective,2,73.20
+R2611-0041,2026-11-03,S104,Footwear,Wrong size,2,157.34
+R2611-0044,2026-11-03,S101,Apparel,Changed mind,1,51.02
+R2611-0052,2026-11-04,S106,Fishing,Not as described,1,152.39
+R2611-0029,2026-11-05,S104,Hunting,Defective,2,882.20
+R2611-0033,2026-11-05,S103,Apparel,,1,29.22
+R2611-0034,2026-11-05,S104,Hunting,Wrong size,2,527.11
+R2611-0038,2026-11-05,S103,Boating,Defective,2,1368.92
+R2611-0016,2026-11-07,S104,Camping,Changed mind,1,165.28
+R2611-0050,2026-11-07,S102,Camping,Wrong size,2,595.65
+R2611-0057,2026-11-07,S106,Apparel,Defective,1,60.52
+R2611-0007,2026-11-08,S104,Hunting,Defective,3,408.53
+R2611-0024,2026-11-08,S102,Footwear,Wrong size,1,107.30
+R2611-0027,2026-11-08,S101,Fishing,Defective,2,348.43
+R2611-0009,2026-11-09,S103,Footwear,Not as described,3,239.95
+R2611-0060,2026-11-09,S103,Fishing,Changed mind,1,152.69
+R2611-0032,2026-11-10,S103,Footwear,Wrong size,1,75.59
+R2611-0056,2026-11-10,S105,Fishing,Changed mind,1,113.44
+R2611-0048,2026-11-11,S103,Boating,Not as described,1,811.22
+R2611-0022,2026-11-12,S102,Apparel,Changed mind,1,80.13
+R2611-0046,2026-11-12,S105,Boating,Not as described,1,815.06
+R2611-0042,2026-11-13,S106,Fishing,Not as described,1,137.87
+R2611-0053,2026-11-13,S104,Footwear,Defective,1,169.71
+R2611-0014,2026-11-14,S103,Hunting,Defective,1,65.91
+R2611-0014,2026-11-14,S103,Hunting,Defective,1,65.91
+R2611-0017,2026-11-14,S106,Camping,Wrong size,1,72.62
+R2611-0026,2026-11-14,S102,Boating,Not as described,1,574.90
+R2611-0015,2026-11-15,S101,Camping,Defective,1,43.07
+R2611-0001,2026-11-17,S104,Apparel,Changed mind,3,199.70
+R2611-0005,2026-11-17,S106,Apparel,Changed mind,2,43.00
+R2611-0025,2026-11-18,S105,Camping,Changed mind,1,247.04
+R2611-0037,2026-11-18,S106,Hunting,Defective,1,89.35
+R2611-0043,2026-11-18,S106,Boating,Changed mind,1,459.35
+R2611-0019,2026-11-19,S101,Camping,Defective,3,625.70
+R2611-0023,2026-11-19,S105,Footwear,Wrong size,2,256.09
+R2611-0002,2026-11-20,S105,Camping,Defective,2,346.43
+R2611-0028,2026-11-20,S106,Boating,Wrong size,1,755.45
+R2611-0004,2026-11-21,S106,Boating,Defective,1,871.10
+R2611-0008,2026-11-21,S106,Hunting,Wrong size,2,186.29
+R2611-0058,2026-11-21,S101,Hunting,Defective,1,370.77
+R2611-0013,2026-11-22,S104,Footwear,Defective,2,187.64
+R2611-0040,2026-11-22,S104,Fishing,Damaged in shipping,2,54.51
+R2611-0012,2026-11-23,S106,Fishing,Defective,1,97.85
+R2611-0035,2026-11-23,S105,Fishing,Not as described,1,166.08
+R2611-0006,2026-11-25,S101,Fishing,Defective,1,117.94
+R2611-0010,2026-11-25,S103,Camping,Changed mind,1,59.66
+R2611-0045,2026-11-25,S104,Fishing,Defective,2,84.99
+R2611-0047,2026-11-25,S103,Camping,Changed mind,1,185.15
+R2611-0003,2026-11-26,S102,Fishing,Wrong size,1,39.05
+R2611-0049,2026-11-26,S104,Boating,Defective,2,866.67
+R2611-0059,2026-11-26,S101,Footwear,Wrong size,2,297.21
+R2611-0054,2026-11-27,S106,Apparel,Wrong size,1,91.63
+R2611-0039,2026-11-28,S103,Hunting,Defective,1,411.33
+R2611-0055,2026-11-28,S105,Footwear,Wrong size,3,221.33
+R2611-0018,2026-11-29,S102,Fishing,Defective,3,350.62
